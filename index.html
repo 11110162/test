@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIFF 測試頁面</title>
+  <style>
+    body {
+      font-family: "Segoe UI", "微軟正黑體", sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 2rem;
+      background: #f4f6f8;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: inline-block;
+      padding: 2rem;
+      min-width: 300px;
+    }
+    img {
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+    }
+    #error {
+      color: red;
+      margin-top: 1rem;
+    }
+    #reload {
+      margin-top: 1rem;
+      background: #00b900;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>LIFF 測試頁面</h2>
+    <div id="profile">
+      <p>載入中...</p>
+    </div>
+    <p id="error"></p>
+    <button id="reload" style="display:none;">重新載入</button>
+  </div>
+
+  <!-- 載入 LIFF SDK -->
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>
+    const liffId = "2008228534-vAzlOYLb"; // ← 請填入你在 LINE Developers Console 取得的 LIFF ID
+
+    async function main() {
+      try {
+        await liff.init({ liffId });
+        console.log("✅ LIFF 初始化成功");
+
+        if (!liff.isLoggedIn()) {
+          console.log("🔸 尚未登入，重新導向登入頁");
+          liff.login();
+          return;
+        }
+
+        const profile = await liff.getProfile();
+        const name = profile.displayName;
+        const userId = profile.userId;
+        const picture = profile.pictureUrl;
+
+        document.getElementById("profile").innerHTML = `
+          <img src="${picture}" alt="頭像"><br>
+          <h3>${name}</h3>
+          <p><b>User ID：</b>${userId}</p>
+        `;
+      } catch (err) {
+        console.error("❌ LIFF 錯誤：", err);
+        document.getElementById("profile").innerHTML = "";
+        document.getElementById("error").innerText = "無法連線至 LIFF，請確認網頁網址為 HTTPS 且 LIFF ID 正確。";
+        document.getElementById("reload").style.display = "inline-block";
+      }
+    }
+
+    document.getElementById("reload").addEventListener("click", () => {
+      location.reload();
+    });
+
+    main();
+  </script>
+</body>
+</html>
